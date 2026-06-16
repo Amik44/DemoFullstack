@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Full Stack Architecture Demo</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .tech-box {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .tech-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15) !important;
+        }
+        .active-tier {
+            border: 3px solid #0d6efd !important;
+            background-color: #f0f7ff !important;
+        }
+        .flow-arrow {
+            font-size: 2rem;
+            color: #6c757d;
+            transition: color 0.3s;
+        }
+        .active-arrow {
+            color: #0d6efd;
+            text-shadow: 0 0 10px rgba(13, 110, 253, 0.5);
+            animation: pulse 1s infinite alternate;
+        }
+        @keyframes pulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.1); }
+        }
+        .log-entry {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9rem;
+            border-left: 3px solid #6c757d;
+            padding-left: 10px;
+            margin-bottom: 8px;
+        }
+        .log-frontend { border-left-color: #198754; color: #198754; }
+        .log-backend { border-left-color: #ffc107; color: #d39e00; }
+        .log-database { border-left-color: #dc3545; color: #dc3545; }
+    </style>
+</head>
+<body class="bg-light">
+
+    <div class="container py-5">
+        <header class="text-center mb-4">
+            <h1 class="display-5 fw-bold text-primary">Full Stack Architecture Demo</h1>
+            <p class="lead text-muted">Click a layer to inspect it, or interact with the Live Simulation form below to see data cross the stack!</p>
+        </header>
+
+        <!-- 3-Tier Architecture Layout -->
+        <div class="row align-items-center text-center g-3 mb-4">
+            <div class="col-md-3">
+                <div id="frontend-card" class="card h-100 shadow-sm tech-box p-3" onclick="showTier('frontend')">
+                    <div class="card-body">
+                        <h3 class="card-title h5 fw-bold text-success">1. Presentation Layer</h3>
+                        <p class="card-text small text-muted">The Client-Side (UI/UX)</p>
+                        <span class="badge bg-success me-1">HTML</span>
+                        <span class="badge bg-success me-1">CSS</span>
+                        <span class="badge bg-success">JavaScript</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-1 d-none d-md-block">
+                <div id="arrow-1" class="flow-arrow">⇄</div>
+            </div>
+
+            <div class="col-md-4">
+                <div id="backend-card" class="card h-100 shadow-sm tech-box p-3" onclick="showTier('backend')">
+                    <div class="card-body">
+                        <h3 class="card-title h5 fw-bold text-dark">2. Application Logic Layer</h3>
+                        <p class="card-text small text-muted">The Server-Side (Business Logic)</p>
+                        <span class="badge bg-dark me-1">Node.js</span>
+                        <span class="badge bg-dark me-1">Express</span>
+                        <span class="badge bg-dark">APIs</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-1 d-none d-md-block">
+                <div id="arrow-2" class="flow-arrow">⇄</div>
+            </div>
+
+            <div class="col-md-3">
+                <div id="database-card" class="card h-100 shadow-sm tech-box p-3" onclick="showTier('database')">
+                    <div class="card-body">
+                        <h3 class="card-title h5 fw-bold text-danger">3. Data Layer</h3>
+                        <p class="card-text small text-muted">The Storage (Persistence)</p>
+                        <span class="badge bg-danger me-1">MySQL</span>
+                        <span class="badge bg-danger">MongoDB</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Live Interaction Sandbox -->
+        <div class="row g-4">
+            <!-- Form Sandbox -->
+            <div class="col-md-4">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-header bg-primary text-white fw-bold">Live Simulation Input</div>
+                    <div class="card-body d-flex flex-column justify-content-between">
+                        <div>
+                            <p class="small text-muted">Submit a name to trigger a simulated asynchronous full-stack lifecycle.</p>
+                            <div class="mb-3">
+                                <label for="usernameInput" class="form-label fw-bold small">Add User to Database:</label>
+                                <input type="text" id="usernameInput" class="form-control" placeholder="e.g., Alice Smith" autocomplete="off">
+                            </div>
+                        </div>
+                        <button id="submitBtn" class="btn btn-primary w-100 fw-bold" onclick="runSimulation()">
+                            ⚡ Send HTTP Request
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Console Log & Output -->
+            <div class="col-md-8">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-header bg-dark text-white fw-bold d-flex justify-content-between align-items-center">
+                        <span>Terminal & Live Architecture Logs</span>
+                        <span class="badge bg-secondary" id="sim-status">Idle</span>
+                    </div>
+                    <div class="card-body bg-black text-light p-3 d-flex flex-column justify-content-between" style="min-height: 250px;">
+                        <div id="terminal-logs" style="height: 180px; overflow-y: auto; font-family: monospace;">
+                            <div class="text-muted">// System ready. Submit the form to trace data lifecycle...</div>
+                        </div>
+                        <div class="border-top border-secondary pt-2 mt-2">
+                            <span class="text-warning small fw-bold">Simulated DB State:</span>
+                            <span id="mock-db-view" class="text-info small ms-2">["Admin", "TestUser"]</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Static Knowledge Base Section -->
+        <div class="row justify-content-center mt-4">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-secondary text-white fw-bold py-2" id="details-header">
+                        📖 Static Layer Inspector (Click a layer card above to open)
+                    </div>
+                    <div class="card-body" id="details-body">
+                        <p class="text-muted mb-0 small">Click on the <strong>Presentation</strong>, <strong>Logic</strong>, or <strong>Data</strong> layer cards at the top of the page to dynamically inspect documentation about their structural responsibilities, core technologies, and web ecosystem paradigms.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mock Application Database State
+        let mockDatabase = ["Admin", "TestUser"];
+
+        const detailsData = {
+            frontend: {
+                title: "💻 Presentation Layer (Front-End) - Documentation",
+                bgClass: "bg-success",
+                html: `<h5>Role & Responsibility:</h5>
+                       <p>Everything the user interacts with in the browser. It handles layout, UI presentation, and triggering requests.</p>
+                       <ul>
+                           <li><strong>JavaScript:</strong> Dispatches async network operations (Fetch API/Axios) to the server without forcing a page reload.</li>
+                           <li><strong>State Management:</strong> Maintains UI state based on server response data payloads.</li>
+                       </ul>`
+            },
+            backend: {
+                title: "⚙️ Application Logic Layer (Back-End) - Documentation",
+                bgClass: "bg-dark",
+                html: `<h5>Role & Responsibility:</h5>
+                       <p>The brain of the web ecosystem running securely on a server, isolated from direct client manipulation.</p>
+                       <ul>
+                           <li><strong>Routing & Middleware:</strong> Evaluates incoming paths, verifies API endpoints, and filters payload parameters.</li>
+                           <li><strong>Business Logic:</strong> Implements data validations, handles cryptography/passwords, and enforces operational constraints.</li>
+                       </ul>`
+            },
+            database: {
+                title: "🗄️ Data Layer (Database) - Documentation",
+                bgClass: "bg-danger",
+                html: `<h5>Role & Responsibility:</h5>
+                       <p>Provides persistent engine storage because application servers are inherently stateless.</p>
+                       <ul>
+                           <li><strong>CRUD Executions:</strong> Performs Create, Read, Update, and Delete instructions explicitly dispatched by the backend application tier.</li>
+                       </ul>`
+            }
+        };
+
+        function showTier(tier) {
+            document.getElementById('frontend-card').classList.remove('active-tier');
+            document.getElementById('backend-card').classList.remove('active-tier');
+            document.getElementById('database-card').classList.remove('active-tier');
+            document.getElementById(`${tier}-card`).classList.add('active-tier');
+
+            const header = document.getElementById('details-header');
+            const body = document.getElementById('details-body');
+            header.className = "card-header fw-bold py-2 text-white " + detailsData[tier].bgClass;
+            header.innerHTML = detailsData[tier].title;
+            body.innerHTML = detailsData[tier].html;
+        }
+
+        // Live Simulation Logic
+        function updateDBView() {
+            document.getElementById('mock-db-view').innerText = JSON.stringify(mockDatabase);
+        }
+        updateDBView();
+
+        function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+
+        async function runSimulation() {
+            const inputEl = document.getElementById('usernameInput');
+            const submitBtn = document.getElementById('submitBtn');
+            const logsEl = document.getElementById('terminal-logs');
+            const statusEl = document.getElementById('sim-status');
+            
+            const username = inputEl.value.trim();
+            if (!username) {
+                alert("Please type a name to simulate the payload data pipeline!");
+                return;
+            }
+
+            // Lock UI
+            inputEl.disabled = true;
+            submitBtn.disabled = true;
+            logsEl.innerHTML = "";
+            
+            // Helper function to write to the simulated console log
+            function log(text, type) {
+                const div = document.createElement('div');
+                div.className = `log-entry log-${type}`;
+                div.innerHTML = `<strong>[${type.toUpperCase()}]</strong> ${text}`;
+                logsEl.appendChild(div);
+                logsEl.scrollTop = logsEl.scrollHeight;
+            }
+
+            // --- TIER 1: FRONTEND START ---
+            statusEl.className = "badge bg-success";
+            statusEl.innerText = "Client Processing";
+            document.getElementById('frontend-card').classList.add('active-tier');
+            log(`Form event captured. Extracted input value: "${username}".`, 'frontend');
+            await sleep(800);
+            
+            log(`Bundling payload into JSON payload: <code>{ "name": "${username}" }</code>`, 'frontend');
+            await sleep(600);
+            
+            log(`Executing: <code>fetch('/api/users', { method: 'POST', body: ... })</code>`, 'frontend');
+            document.getElementById('arrow-1').classList.add('active-arrow');
+            await sleep(1000);
+
+            // --- TIER 2: BACKEND START ---
+            document.getElementById('frontend-card').classList.remove('active-tier');
+            document.getElementById('backend-card').classList.add('active-tier');
+            statusEl.className = "badge bg-warning text-dark";
+            statusEl.innerText = "Server Processing";
+            log(`HTTP Request intercepted by Express Router at <code>POST /api/users</code>.`, 'backend');
+            await sleep(900);
+            
+            log(`Running Express middleware... Body-parser payload parsed successfully.`, 'backend');
+            await sleep(700);
+            
+            log(`Applying business rules: Validating if "${username}" already exists in storage...`, 'backend');
+            await sleep(800);
+
+            // Check constraint
+            if(mockDatabase.map(v => v.toLowerCase()).includes(username.toLowerCase())) {
+                log(`Validation failed! User "${username}" already exists. Aborting database push.`, 'backend');
+                await sleep(600);
+                document.getElementById('arrow-1').classList.add('active-arrow');
+                document.getElementById('backend-card').classList.remove('active-tier');
+                document.getElementById('frontend-card').classList.add('active-tier');
+                log(`Server returned Error Response: <code>400 Bad Request</code>`, 'backend');
+                await sleep(800);
+                log(`UI updated: Rendered error alert payload to DOM view.`, 'frontend');
+                cleanupUI();
+                return;
+            }
+
+            log(`Validation passed. Generating database Driver query: <code>db.collection('users').insertOne({ name: "${username}" })</code>`, 'backend');
+            document.getElementById('arrow-2').classList.add('active-arrow');
+            await sleep(1000);
+
+            // --- TIER 3: DATABASE START ---
+            document.getElementById('backend-card').classList.remove('active-tier');
+            document.getElementById('database-card').classList.add('active-tier');
+            statusEl.className = "badge bg-danger";
+            statusEl.innerText = "Database Query";
+            log(`Connection handshake verified. Processing Write transaction.`, 'database');
+            await sleep(800);
+            
+            // Mutate state
+            mockDatabase.push(username);
+            updateDBView();
+            log(`Data committed safely to disk block persistent state. Row/Document created.`, 'database');
+            await sleep(900);
+            
+            log(`Returning confirmation payload to the Application tier.`, 'database');
+            document.getElementById('arrow-2').classList.remove('active-arrow');
+            await sleep(800);
+
+            // --- RETURN PATH: BACKEND ---
+            document.getElementById('database-card').classList.remove('active-tier');
+            document.getElementById('backend-card').classList.add('active-tier');
+            statusEl.className = "badge bg-warning text-dark";
+            statusEl.innerText = "Server Response";
+            log(`Database confirmation received. Building structural JSON packet.`, 'backend');
+            await sleep(600);
+            
+            log(`Sending payload back to client: <code>HTTP 201 Created</code> with payload body.`, 'backend');
+            document.getElementById('arrow-1').classList.add('active-arrow');
+            await sleep(900);
+
+            // --- RETURN PATH: FRONTEND ---
+            document.getElementById('backend-card').classList.remove('active-tier');
+            document.getElementById('frontend-card').classList.add('active-tier');
+            statusEl.className = "badge bg-success";
+            statusEl.innerText = "Client Render";
+            log(`Asynchronous Promise resolved successfully! Received raw JSON payload stream.`, 'frontend');
+            await sleep(600);
+            
+            log(`Manipulating client DOM to dynamically append user row without reloading context page!`, 'frontend');
+            await sleep(500);
+
+            cleanupUI();
+
+            function cleanupUI() {
+                document.getElementById('frontend-card').classList.remove('active-tier');
+                document.getElementById('arrow-1').classList.remove('active-arrow');
+                document.getElementById('arrow-2').classList.remove('active-arrow');
+                statusEl.className = "badge bg-secondary";
+                statusEl.innerText = "Idle";
+                inputEl.value = "";
+                inputEl.disabled = false;
+                submitBtn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
